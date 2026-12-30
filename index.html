@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tanga</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4f5f3;--bg2:#a9dcda;--ink:#08324a;--card:#ffffff;--accent:#0f8f8c;--gold:#f4b93b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f4a6b;--bg2:#051c2b;--ink:#fff6df;--card:#10415f;--accent:#2ad0c8;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{height:var(--tg-viewport-stable-height,100vh);overflow:hidden;display:flex;flex-direction:column;gap:9px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));font:600 15px Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 55%,var(--bg),var(--bg2))}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+#rank{background:var(--card);color:var(--accent);padding:4px 12px;border-radius:99px}
+#bal{font:800 clamp(32px,11vw,46px) Unbounded,sans-serif;text-align:center}
+.bar{height:10px;flex:none;border-radius:99px;overflow:hidden;background:rgba(127,127,127,.28)}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#ebar{background:var(--gold)}
+small{display:block;font-size:13px;opacity:.85}
+#next,.en{text-align:center;font-weight:800}
+main{flex:1;min-height:0;display:grid;place-items:center;perspective:700px}
+button{font:800 13px Nunito,system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer}
+button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid var(--accent)}
+#coin{--c1:#c9f5ee;--c2:#3fbfae;--c3:#14726a;width:min(74vw,38vh,320px);height:min(74vw,38vh,320px);border-radius:50%;background:none;touch-action:none;transition:transform .08s;filter:drop-shadow(0 14px 22px rgba(0,0,0,.3))}
+#coin svg{width:100%;height:100%;pointer-events:none}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button,#close{background:var(--card);border-radius:14px;padding:13px 6px}
+#shop{position:fixed;inset:0;display:flex;align-items:flex-end;background:rgba(0,0,0,.5)}
+#shop[hidden]{display:none}
+.sheet{width:100%;max-height:85%;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+h2{font:800 17px Unbounded,sans-serif}
+.buy{padding:12px;border-radius:14px;background:var(--gold);color:#3a2503}
+.row .buy{min-width:80px}
+#gift{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.65);text-align:center}
+#gift[hidden]{display:none}
+#gift>div{display:grid;gap:14px;width:100%;max-width:320px;padding:24px;border-radius:22px;background:var(--card)}
+.float{position:fixed;transform:translate(-50%,-50%);pointer-events:none;font:800 24px Unbounded,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);animation:up .8s ease-out forwards;white-space:nowrap}
+.lucky{color:var(--gold);font-size:30px}
+@keyframes up{to{opacity:0;margin-top:-90px}}
+#toast{position:fixed;left:16px;right:16px;top:12px;padding:11px;border-radius:12px;text-align:center;background:var(--ink);color:var(--bg2);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#coin{transition:none}.float{animation-duration:.4s}}
+</style>
+</head>
+<body>
+<header><span id="name">Salom!</span><span>💎 <span id="gems">0</span></span><span id="rank"></span></header>
+<div id="bal">0</div>
+<div class="bar"><i id="rbar"></i></div>
+<small id="next">Yuklanmoqda…</small>
+<main>
+<button id="coin" aria-label="Tangani bosish">
+<svg viewBox="0 0 200 200">
+<defs>
+<radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:var(--c1)"/><stop offset=".6" style="stop-color:var(--c2)"/><stop offset="1" style="stop-color:var(--c3)"/></radialGradient>
+<path id="st" d="M58 58h84v84H58zM100 41l59 59-59 59-59-59z"/>
+</defs>
+<circle cx="100" cy="100" r="96" fill="url(#g)"/>
+<circle cx="100" cy="100" r="81" fill="none" style="stroke:var(--c3)" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+<use href="#st" style="fill:var(--c3);stroke:var(--c3)" stroke-width="8"/>
+<use href="#st" style="fill:var(--c1)"/>
+<text x="100" y="121" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="56" style="fill:var(--c3)">T</text>
+</svg>
+</button>
+</main>
+<div class="en">⚡ <span id="en"></span></div>
+<div class="bar"><i id="ebar"></i></div>
+<nav>
+<button id="shopBtn">Kuchaytirish</button>
+<button id="dayBtn">Kunlik bonus</button>
+<button id="invite">Ulashish +1 000</button>
+</nav>
+<div id="shop" hidden><div class="sheet"><div class="row"><h2>Kuchaytirish</h2><button id="close">Yopish</button></div><div class="row"><div><b>💎 <span id="gems2">0</span> olmos</b><small>500 tanga = 1 olmos</small></div><div><button class="buy" id="ex1">+1 💎</button> <button class="buy" id="exAll">Hammasi</button></div></div><div id="items"></div></div></div>
+<div id="gift" hidden><div><h2 id="gt"></h2><p id="gp"></p><button class="buy" id="gok">Sovg‘ani olish</button></div></div>
+<div id="toast" role="status"></div>
+<script>
+const BOT_LINK='https://t.me/BOT_USERNAME'; // o‘z botingiz havolasini yozing
+const tg=window.Telegram?.WebApp, $=id=>document.getElementById(id), KEY='tanga_v1';
+const v=x=>tg?.isVersionAtLeast(x);
+const RATE=500, SHARE_MAX=3;
+const RANKS=[ // nom, chegara, sovg‘a (olmos), tanga ranglari
+  ['Yangi',0,0,['#c9f5ee','#3fbfae','#14726a']],
+  ['Bronza',1e3,3,['#f6cfa6','#cd7f32','#75400f']],
+  ['Kumush',1e4,10,['#ffffff','#bcc6d1','#66717e']],
+  ['Oltin',5e4,30,['#fff0b5','#f4b93b','#a86a12']],
+  ['Olmos',25e4,100,['#f2feff','#6fd6f2','#1f6fa8']],
+  ['Afsona',1e6,300,['#f3e0ff','#a855f7','#4c1d95']]];
+const UP=[
+  {k:'tap',n:'Kuchli barmoq',d:'Har bosishga +1 tanga',base:1},
+  {k:'bat',n:'Katta batareya',d:'Quvvat sig‘imi +250',base:1},
+  {k:'miner',n:'Avto-konchi',d:'Sekundiga +1 tanga',base:2}];
+let s={coins:0,total:0,tap:0,bat:0,miner:0,energy:500,ts:Date.now(),day:'',streak:0,gems:0,rank:0,shareDay:'',shares:0};
+let ready=false, cloudOK=false, lastCloud=0;
+const max=()=>500+250*s.bat, cost=u=>u.base*2**s[u.k];
+const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
+const today=()=>new Date().toDateString();
+
+function advance(){
+  const now=Date.now(), dt=Math.max(0,(now-s.ts)/1000);
+  const gain=Math.min(dt,10800)*s.miner; // oflayn daromad: ko‘pi bilan 3 soat
+  s.ts=now; s.energy=Math.min(max(),s.energy+dt*3); s.coins+=gain; s.total+=gain;
+  return gain;
+}
+function save(force){
+  if(!ready)return;
+  const d=JSON.stringify(s);
+  try{localStorage.setItem(KEY,d)}catch{}
+  if(cloudOK&&(force||Date.now()-lastCloud>5000)){lastCloud=Date.now();tg.CloudStorage.setItem(KEY,d)}
+}
+function render(){
+  const i=RANKS.filter(r=>s.total>=r[1]).length-1, r=RANKS[i], n=RANKS[i+1];
+  if(ready&&i>s.rank)levelUp(i);
+  r[3].forEach((c,j)=>$('coin').style.setProperty('--c'+(j+1),c));
+  $('gems').textContent=$('gems2').textContent=fmt(s.gems);
+  $('ex1').disabled=$('exAll').disabled=s.coins<RATE;
+  $('invite').textContent=s.shareDay===today()&&s.shares>=SHARE_MAX?'Ulashish':'Ulashish +1 000';
+  $('bal').textContent=fmt(s.coins);
+  $('rank').textContent=r[0];
+  $('rbar').style.width=n?(s.total-r[1])/(n[1]-r[1])*100+'%':'100%';
+  $('next').textContent=n?`${n[0]} darajasigacha ${fmt(n[1]-s.total)}, sovg‘a ${n[2]} 💎`:'Eng yuqori daraja!';
+  $('en').textContent=`${Math.floor(s.energy)} / ${max()}`;
+  $('ebar').style.width=s.energy/max()*100+'%';
+  $('dayBtn').disabled=s.day===today();
+  UP.forEach((u,i)=>{$('u'+i).textContent=cost(u)+' 💎';$('u'+i).disabled=s.gems<cost(u);$('l'+i).textContent=s[u.k]});
+}
+function toast(m){
+  const t=$('toast'); t.textContent=m; t.className='on';
+  clearTimeout(t.timer); t.timer=setTimeout(()=>t.className='',2500);
+}
+function buzz(type){
+  if(!v('6.1'))return;
+  type==='light'?tg.HapticFeedback.impactOccurred(type):tg.HapticFeedback.notificationOccurred(type);
+}
+const coin=$('coin');
+function tap(x,y){
+  if(!ready)return;
+  if(s.energy<1){toast('Quvvat tugadi, biroz kuting');return}
+  const use=Math.min(1+s.tap,Math.floor(s.energy)), lucky=Math.random()<.03, g=use*(lucky?10:1);
+  s.energy-=use; s.coins+=g; s.total+=g;
+  const f=document.createElement('span');
+  f.className='float'+(lucky?' lucky':''); f.textContent=(lucky?'Omad! +':'+')+g;
+  f.style.left=x+'px'; f.style.top=y+'px';
+  document.body.append(f); setTimeout(()=>f.remove(),800);
+  const r=coin.getBoundingClientRect();
+  coin.style.transform=`rotateX(${(r.top+r.height/2-y)/8}deg) rotateY(${(x-r.left-r.width/2)/8}deg) scale(.95)`;
+  clearTimeout(coin.timer); coin.timer=setTimeout(()=>coin.style.transform='',100);
+  buzz(lucky?'success':'light'); render();
+}
+coin.addEventListener('pointerdown',e=>{e.preventDefault();tap(e.clientX,e.clientY)});
+coin.addEventListener('click',e=>{ // klaviatura uchun
+  if(!e.detail){const r=coin.getBoundingClientRect();tap(r.left+r.width/2,r.top+r.height/3)}
+});
+
+$('items').innerHTML=UP.map((u,i)=>`<div class="row"><div><b>${u.n}</b><small>${u.d}. Daraja: <span id="l${i}"></span></small></div><button class="buy" id="u${i}"></button></div>`).join('');
+UP.forEach((u,i)=>$('u'+i).onclick=()=>{
+  const c=cost(u); if(!ready||s.gems<c)return;
+  s.gems-=c; s[u.k]++; buzz('success'); render(); save(true);
+});
+function levelUp(i){
+  let g=0; while(s.rank<i)g+=RANKS[++s.rank][2];
+  s.gems+=g; s.energy=max();
+  $('gt').textContent=`${RANKS[i][0]} darajasi!`;
+  $('gp').textContent=`Sovg‘angiz: ${g} 💎 va to‘la quvvat`;
+  $('gift').hidden=false; $('gok').disabled=true; setTimeout(()=>$('gok').disabled=false,800);
+  buzz('success'); save(true);
+}
+function exchange(n){
+  if(!ready||n<1||s.coins<n*RATE)return;
+  s.coins-=n*RATE; s.gems+=n; buzz('success'); render(); save(true);
+}
+$('gok').onclick=()=>$('gift').hidden=true;
+$('ex1').onclick=()=>exchange(1);
+$('exAll').onclick=()=>exchange(Math.floor(s.coins/RATE));
+$('shopBtn').onclick=()=>$('shop').hidden=false;
+$('close').onclick=()=>$('shop').hidden=true;
+$('shop').onclick=e=>{if(e.target.id==='shop')$('shop').hidden=true};
+$('dayBtn').onclick=()=>{
+  if(!ready||s.day===today())return;
+  const y=new Date(); y.setDate(y.getDate()-1);
+  s.streak=s.day===y.toDateString()?s.streak+1:1;
+  const g=500*Math.min(s.streak,7);
+  s.day=today(); s.coins+=g; s.total+=g;
+  toast(`${s.streak}-kun: +${fmt(g)} tanga`); buzz('success'); render(); save(true);
+};
+$('invite').onclick=()=>{
+  const url=`https://t.me/share/url?url=${encodeURIComponent(BOT_LINK)}&text=${encodeURIComponent(`Men ${fmt(s.coins)} tanga yig‘dim. Meni quvib o‘ta olasanmi?`)}`;
+  if(!ready)return;
+  if(s.shareDay!==today()){s.shareDay=today();s.shares=0}
+  if(s.shares<SHARE_MAX){s.shares++;s.coins+=1000;s.total+=1000;toast('+1 000 tanga!');render();save(true)}
+  else toast('Bugungi ulashish bonusi tugadi');
+  tg?tg.openTelegramLink(url):window.open(url);
+};
+
+function load(){
+  const parse=x=>{try{return JSON.parse(x)}catch{return null}};
+  let local=null; try{local=parse(localStorage.getItem(KEY))}catch{}
+  const start=cloud=>{
+    if(ready)return;
+    const best=[local,cloud].filter(Boolean).sort((a,b)=>b.ts-a.ts)[0];
+    if(best)s={...s,...best};
+    const gain=advance(); ready=true; render(); save(true);
+    if(gain>=1)toast(`Avto-konchi +${fmt(gain)} tanga yig‘di`);
+  };
+  if(v('6.9')){
+    tg.CloudStorage.getItem(KEY,(err,x)=>{cloudOK=!err&&!ready;start(err?null:parse(x))});
+    setTimeout(()=>start(null),3000);
+  }else start(null);
+}
+if(tg){
+  tg.ready(); tg.expand();
+  if(v('7.7'))tg.disableVerticalSwipes();
+  if(v('6.9')){
+    const c=getComputedStyle(document.documentElement).getPropertyValue('--bg2').trim();
+    tg.setHeaderColor(c); tg.setBackgroundColor(c);
+  }
+  const n=tg.initDataUnsafe?.user?.first_name;
+  if(n)$('name').textContent='Salom, '+n;
+}
+load();
+setInterval(()=>{if(ready){advance();render();save()}},1000);
+document.addEventListener('visibilitychange',()=>{if(ready){advance();render();save(true)}});
+</script>
+</body>
+</html>
